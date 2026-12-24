@@ -367,7 +367,7 @@ struct FilesView: View {
                 pendingTransfer = CasaFileTransferRequest(source: file, operation: .copy)
             }
             Button("Move", systemImage: "folder") {
-                pendingTransfer = CasaFileTransferRequest(source: file, operation: .move)
+                errorMessage = CasaFileOperation.moveUnavailableMessage
             }
             Divider()
             Button("Delete", systemImage: "trash", role: .destructive) {
