@@ -287,7 +287,7 @@ final class MockCasaOSClientTests: XCTestCase {
         XCTAssertEqual(renamed.map(\.path), ["/DATA/Documents/Renamed/note.txt"])
     }
 
-    func testMockCopyRecursivelyKeepsSourceAndMoveRemovesIt() async throws {
+    func testMockCopyRecursivelyKeepsSourceAndRejectsMove() async throws {
         let client = makeFileClient()
 
         try await client.transferItems(
@@ -302,17 +302,25 @@ final class MockCasaOSClientTests: XCTestCase {
         XCTAssertEqual(sourceContents.map(\.name), ["note.txt"])
         XCTAssertEqual(copiedContents.map(\.name), ["note.txt"])
 
-        try await client.transferItems(
-            at: ["/DATA/Documents/Folder"],
-            to: "/DATA/Moved",
-            operation: .move,
-            collisionPolicy: .skip
-        )
+        do {
+            try await client.transferItems(
+                at: ["/DATA/Documents/Folder"],
+                to: "/DATA/Moved",
+                operation: .move,
+                collisionPolicy: .skip
+            )
+            XCTFail("Expected unsafe Move to be rejected")
+        } catch {
+            XCTAssertEqual(
+                (error as? CasaOSError)?.errorDescription,
+                CasaFileOperation.moveUnavailableMessage
+            )
+        }
 
-        let removedContents = try await client.listFiles(at: "/DATA/Documents/Folder")
-        let movedContents = try await client.listFiles(at: "/DATA/Moved/Folder")
-        XCTAssertTrue(removedContents.isEmpty)
-        XCTAssertEqual(movedContents.map(\.name), ["note.txt"])
+        let retainedContents = try await client.listFiles(at: "/DATA/Documents/Folder")
+        let movedContents = try await client.listFiles(at: "/DATA/Moved")
+        XCTAssertEqual(retainedContents.map(\.name), ["note.txt"])
+        XCTAssertTrue(movedContents.isEmpty)
     }
 
     func testMockPreviewReturnsNamedTemporaryPayload() async throws {
