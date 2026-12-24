@@ -6,7 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-No unreleased changes yet.
+### Fixed
+
+- Prevent automatic Move requests that could delete source files after incomplete copies in stock CasaOS. Copy remains available; users can verify the destination before explicitly deleting the original.
 
 ## [0.3.0] - 2026-10-01
 
