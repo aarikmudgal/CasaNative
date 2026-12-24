@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+No unreleased changes yet.
+
+## [0.3.1] - 2026-12-24
+
 ### Fixed
 
 - Prevent automatic Move requests that could delete source files after incomplete copies in stock CasaOS. Copy remains available; users can verify the destination before explicitly deleting the original.
@@ -89,7 +93,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Tagged release IPAs are unsigned and must be re-signed before installation.
 - Detailed SMART requires saved SSH credentials, server-side smartmontools, suitable sudo permission, and working drive or USB-bridge SMART passthrough. Casa Native reports but does not guess a smartctl `-d` device type when a bridge requires one.
 
-[Unreleased]: https://github.com/aarikmudgal/CasaNative/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/aarikmudgal/CasaNative/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/aarikmudgal/CasaNative/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/aarikmudgal/CasaNative/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/aarikmudgal/CasaNative/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/aarikmudgal/CasaNative/compare/v0.1.0...v0.2.0
