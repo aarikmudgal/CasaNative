@@ -650,6 +650,10 @@ actor HTTPCasaOSClient: CasaOSClient {
         ) else {
             throw CasaOSError.contract("Casa Native only transfers items using safe absolute paths.")
         }
+        // Stock CasaOS can delete a Move source even when a recursive copy fails.
+        guard operation == .copy else {
+            throw CasaOSError.contract(CasaFileOperation.moveUnavailableMessage)
+        }
         let data = try await perform(
             path: "/v1/batch/task",
             method: "POST",
