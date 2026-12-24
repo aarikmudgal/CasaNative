@@ -157,6 +157,10 @@ struct CasaFile: Identifiable, Equatable, Sendable {
 enum CasaFileOperation: String, Codable, Sendable {
     case copy
     case move
+
+    static let moveUnavailableMessage =
+        "Automatic Move is unavailable because CasaOS may delete the original after an incomplete copy. "
+        + "Use Copy, verify the destination contents, then delete the original only if you choose."
 }
 
 enum CasaFileCollisionPolicy: String, Codable, Sendable {
@@ -614,6 +618,11 @@ actor MockCasaOSClient: CasaOSClient {
             throw CasaOSError.contract("Casa Native only transfers items using safe absolute paths.")
         }
 
+        // Stock CasaOS can delete a Move source even when a recursive copy fails.
+        guard operation == .copy else {
+            throw CasaOSError.contract(CasaFileOperation.moveUnavailableMessage)
+        }
+
         for source in transfer.sources {
             guard containsMockItem(at: source) else {
                 throw CasaOSError.contract("The requested file operation could not be completed.")
@@ -624,11 +633,7 @@ actor MockCasaOSClient: CasaOSClient {
                 if collisionPolicy == .skip { continue }
                 removeMockSubtree(at: destination)
             }
-            if operation == .move {
-                remapMockSubtree(from: source, to: destination)
-            } else {
-                copyMockSubtree(from: source, to: destination)
-            }
+            copyMockSubtree(from: source, to: destination)
         }
     }
 
