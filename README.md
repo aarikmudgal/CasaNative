@@ -54,10 +54,11 @@ Stock CasaOS does not advertise `_casaos._tcp` through Bonjour. Exact automatic 
 - Lists installed Compose apps, shows status, and provides start, stop, and restart controls.
 - Opens a running app in a persistent in-app browser using the active LAN or Tailscale host, with a separate profile for each server, container, and launch origin.
 - Starts Files at `/DATA`, supports navigation across the server filesystem, and opens authenticated downloads in native Quick Look.
-- Allows folder creation, upload, rename, copy, move, and guarded deletion at any safe absolute server path permitted by the CasaOS service and host; explicit downloads do not modify the server.
+- Allows folder creation, upload, rename, copy, and guarded deletion at any safe absolute server path permitted by the CasaOS service and host; explicit downloads do not modify the server.
 - Supports multi-file selection for uploads, shows per-file progress and a completion summary, and continues past individual file failures.
 - Offers List and Grid layouts and remembers the selected layout on the iPhone. Grid lazily renders aspect-preserving native thumbnails in square preview wells for supported files up to 16 MiB, letterboxing when needed instead of cropping; larger, unknown, or unsupported files retain their type icon and remain available through explicit Quick Look preview.
-- Uses CasaOS's non-overwriting copy/move mode by default. Accepted transfers are shown as queued because CasaOS performs them asynchronously.
+- Uses CasaOS's non-overwriting copy mode by default. Accepted copies are shown as queued because CasaOS performs them asynchronously; acceptance does not confirm that all contents were copied.
+- Automatic Move is blocked because stock CasaOS can delete the source after an incomplete copy. To relocate files, copy them, verify the destination contents, then explicitly delete the original only if you choose.
 - **Filesystem warning:** Casa Native is not a filesystem sandbox and adds no `/DATA` mutation boundary. Requests use the signed-in CasaOS session, but stock file handlers run with CasaOS daemon privileges rather than a documented per-account filesystem ACL. A privileged backend may alter or permanently delete operating-system and application files. Review every path and destructive confirmation carefully.
 - Confirms CasaOS restart and shutdown operations before sending them.
 - Supports System, Light, and Dark appearance modes.
