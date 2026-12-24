@@ -1281,7 +1281,7 @@ final class HTTPCasaOSClientContractTests: XCTestCase {
                 try await client.transferItems(
                     at: sources,
                     to: destination,
-                    operation: .move,
+                    operation: .copy,
                     collisionPolicy: .skip
                 )
                 XCTFail("Expected transfer rejection for \(sources) to \(destination)")
@@ -1290,6 +1290,35 @@ final class HTTPCasaOSClientContractTests: XCTestCase {
                     (error as? CasaOSError)?.errorDescription,
                     "Casa Native only transfers items using safe absolute paths."
                 )
+            }
+        }
+        XCTAssertTrue(recorder.requests.isEmpty)
+    }
+
+    func testMoveRejectsValidPathsWithoutSendingAnyRequest() async throws {
+        let recorder = RequestRecorder()
+        CasaOSURLProtocol.install { request in
+            recorder.record(request)
+            return Self.response(for: request, body: CasaOSContractFixtures.v1Success)
+        }
+        let client = try makeAuthenticatedClient()
+
+        for sources in [["/DATA/Documents/note.txt"], ["/DATA/Documents/Folder"]] {
+            for policy in [CasaFileCollisionPolicy.skip, .overwrite] {
+                do {
+                    try await client.transferItems(
+                        at: sources,
+                        to: "/DATA/Archive",
+                        operation: .move,
+                        collisionPolicy: policy
+                    )
+                    XCTFail("Expected unsafe Move to be rejected")
+                } catch {
+                    XCTAssertEqual(
+                        (error as? CasaOSError)?.errorDescription,
+                        CasaFileOperation.moveUnavailableMessage
+                    )
+                }
             }
         }
         XCTAssertTrue(recorder.requests.isEmpty)
